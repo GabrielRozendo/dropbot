@@ -2,10 +2,31 @@
 Servicio de actualización automática de yt-dlp.
 """
 import asyncio
+import os
 
 from debug import debug, info, warning, error
 
 _update_lock = asyncio.Lock()
+
+# Preferir HLS (m3u8): no requiere PO Token en IPs de servidor/VPS.
+# Ver: https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+YT_DLP_FORMAT_AUDIO = "best[protocol^=m3u8]/bestaudio/best"
+YT_DLP_FORMAT_VIDEO = "bv*[protocol^=m3u8]+ba/b[protocol^=m3u8]/best[protocol^=m3u8]/bv*+ba/b"
+
+
+def get_ytdlp_format(is_audio):
+    return YT_DLP_FORMAT_AUDIO if is_audio else YT_DLP_FORMAT_VIDEO
+
+
+def append_ytdlp_env_options(cmd):
+    """Añade opciones de yt-dlp basadas en variables de entorno."""
+    from config import YT_DLP_COOKIES_FILE
+
+    if YT_DLP_COOKIES_FILE and os.path.isfile(YT_DLP_COOKIES_FILE):
+        cmd.extend(["--cookies", YT_DLP_COOKIES_FILE])
+        debug(f"[YT-DLP] Using cookies file: {YT_DLP_COOKIES_FILE}")
+
+    return cmd
 
 
 async def get_ytdlp_version():
