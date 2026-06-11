@@ -1,5 +1,9 @@
 telethon==1.43.2
+<<<<<<< HEAD
 yt-dlp==2026.6.9
+=======
+yt-dlp>=2026.6.9
+>>>>>>> f10557d (Fix YouTube 403: prefer m3u8 formats for server IPs)
 rarfile==4.2
 curl-cffi==0.15.0
 requests==2.34.2

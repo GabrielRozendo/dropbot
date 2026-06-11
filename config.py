@@ -75,6 +75,7 @@ AUTO_DOWNLOAD_FORMAT = os.environ.get("AUTO_DOWNLOAD_FORMAT", "ASK").upper()
 # Actualización automática de yt-dlp (al arrancar y periódicamente)
 YT_DLP_AUTO_UPDATE = bool(int(os.environ.get("YT_DLP_AUTO_UPDATE", 1)))
 YT_DLP_UPDATE_INTERVAL = int(os.environ.get("YT_DLP_UPDATE_INTERVAL", 86400))  # segundos (default: 24h)
+YT_DLP_COOKIES_FILE = os.environ.get("YT_DLP_COOKIES_FILE", "")
 
 # Configuración interna de la cola de mensajes para evitar FloodWaitError
 # Valores conservadores para evitar problemas con la API de Telegram

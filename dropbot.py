@@ -32,7 +32,7 @@ from services.donors_service import print_donors
 from services.video_service import (
     get_video_metadata, generate_video_thumbnail, format_duration
 )
-from services.ytdlp_service import update_ytdlp, ytdlp_updater_loop
+from services.ytdlp_service import update_ytdlp, ytdlp_updater_loop, get_ytdlp_format, append_ytdlp_env_options
 
 # Inicializar sistema de logging profesional
 import logger as log_module
@@ -1493,7 +1493,7 @@ async def handle_url_link(event):
         playlist_count = url_data.get("playlist_count", 1) if url_data else 1
         is_audio = AUTO_DOWNLOAD_FORMAT == "AUDIO"
 
-        format_flag = "bestaudio" if is_audio else "bv*+ba/best"
+        format_flag = get_ytdlp_format(is_audio)
         final_output_dir = DOWNLOAD_PATHS["url_audio"] if is_audio else DOWNLOAD_PATHS["url_video"]
 
         # Editar mensaje de análisis o crear uno nuevo si no existe
@@ -1777,7 +1777,7 @@ async def handle_playlist_selection(event):
 
         debug(f"[PLAYLIST] Downloading {'full playlist' if download_full_playlist else 'first video only'} as {format_type}")
 
-        format_flag = "bestaudio" if is_audio else "bv*+ba/best"
+        format_flag = get_ytdlp_format(is_audio)
         final_output_dir = DOWNLOAD_PATHS["url_audio"] if is_audio else DOWNLOAD_PATHS["url_video"]
 
         status_message = await safe_edit(
@@ -1872,7 +1872,7 @@ async def handle_playlist_format_selection(event):
 
     debug(f"[PLAYLIST] Downloading {'full playlist' if download_full_playlist else 'first video only'} as {format_type} (playlist_count: {playlist_count})")
 
-    format_flag = "bestaudio" if is_audio else "bv*+ba/best"
+    format_flag = get_ytdlp_format(is_audio)
     final_output_dir = DOWNLOAD_PATHS["url_audio"] if is_audio else DOWNLOAD_PATHS["url_video"]
 
     status_message = await safe_edit(
@@ -1952,7 +1952,7 @@ async def handle_format_selection(event):
     playlist_count = url_data.get("playlist_count", 1)
     is_audio = format_type == "audio"
 
-    format_flag = "bestaudio" if is_audio else "bv*+ba/best"
+    format_flag = get_ytdlp_format(is_audio)
     final_output_dir = DOWNLOAD_PATHS["url_audio"] if is_audio else DOWNLOAD_PATHS["url_video"]
 
     status_message = await safe_edit(
@@ -2244,6 +2244,7 @@ async def run_direct_download(event, url, filename, status_message, final_output
 
 async def run_url_download(event, cmd, status_message, final_output_dir, is_full_playlist=False, total_videos=None):
     try:
+        append_ytdlp_env_options(cmd)
         debug("[URL_DOWNLOAD] Creating URL download subprocess...")
         debug(f"[URL_DOWNLOAD] Final output directory: {final_output_dir}")
         debug(f"[URL_DOWNLOAD] Is full playlist: {is_full_playlist}")
