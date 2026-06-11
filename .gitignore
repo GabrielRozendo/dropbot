@@ -3,3 +3,6 @@
 
 # Local development files and folders
 .env
+
+# Python cache
+__pycache__

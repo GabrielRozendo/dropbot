@@ -46,9 +46,9 @@ RUN apt-get update && \
     # Instalar dependencias de Python antes de limpiar pip
     # En Ubuntu 24.04 con Python 3.12, necesitamos --break-system-packages para pip en contenedores
     pip3 install --no-cache-dir --break-system-packages -r /app/requirements.txt && \
-    # Limpiar archivos temporales y cache (mantener wget y ca-certificates para descargas HTTPS)
+    # Limpiar archivos temporales y cache (mantener wget, ca-certificates y python3-pip para actualizar yt-dlp)
     rm -rf /tmp/* /root/.deno && \
-    apt-get remove -y python3-pip curl unzip && \
+    apt-get remove -y curl unzip && \
     apt-get autoremove -y && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
