@@ -72,6 +72,10 @@ FILTER_URL_AUDIO = bool(int(os.environ.get("FILTER_URL_AUDIO", 0)))
 # Valores posibles: "ASK" (preguntar), "VIDEO" (descargar video automáticamente), "AUDIO" (descargar audio automáticamente)
 AUTO_DOWNLOAD_FORMAT = os.environ.get("AUTO_DOWNLOAD_FORMAT", "ASK").upper()
 
+# Actualización automática de yt-dlp (al arrancar y periódicamente)
+YT_DLP_AUTO_UPDATE = bool(int(os.environ.get("YT_DLP_AUTO_UPDATE", 1)))
+YT_DLP_UPDATE_INTERVAL = int(os.environ.get("YT_DLP_UPDATE_INTERVAL", 86400))  # segundos (default: 24h)
+
 # Configuración interna de la cola de mensajes para evitar FloodWaitError
 # Valores conservadores para evitar problemas con la API de Telegram
 MESSAGE_QUEUE_DELAY = 0.5  # Delay entre mensajes en segundos

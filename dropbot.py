@@ -32,6 +32,7 @@ from services.donors_service import print_donors
 from services.video_service import (
     get_video_metadata, generate_video_thumbnail, format_duration
 )
+from services.ytdlp_service import update_ytdlp, ytdlp_updater_loop
 
 # Inicializar sistema de logging profesional
 import logger as log_module
@@ -4322,15 +4323,33 @@ async def heartbeat_writer():
 
 async def main():
     debug(f"[STARTUP] DropBot v{VERSION}")
+
+    ytdlp_updater_task = None
+    if YT_DLP_AUTO_UPDATE:
+        debug("[STARTUP] YT-DLP auto-update enabled, checking for updates...")
+        try:
+            await update_ytdlp()
+        except Exception as e:
+            warning(f"[STARTUP] YT-DLP update on startup failed: {e}")
+    else:
+        debug("[STARTUP] YT-DLP auto-update disabled (YT_DLP_AUTO_UPDATE=0)")
+
     await bot.start()
     await message_queue.start()  # Iniciar la cola de mensajes
     await set_commands()
     await send_startup_message()
     heartbeat_task = asyncio.create_task(heartbeat_writer())
+    if YT_DLP_AUTO_UPDATE and YT_DLP_UPDATE_INTERVAL > 0:
+        ytdlp_updater_task = asyncio.create_task(
+            ytdlp_updater_loop(active_tasks, YT_DLP_UPDATE_INTERVAL)
+        )
+        debug(f"[STARTUP] YT-DLP periodic update scheduled every {YT_DLP_UPDATE_INTERVAL}s")
     try:
         await bot.run_until_disconnected()
     finally:
         heartbeat_task.cancel()
+        if ytdlp_updater_task:
+            ytdlp_updater_task.cancel()
         await message_queue.shutdown()  # Detener la cola al finalizar
 
 if __name__ == "__main__":
