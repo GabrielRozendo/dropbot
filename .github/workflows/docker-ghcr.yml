@@ -2,6 +2,8 @@ name: Publish Docker image to GHCR
 
 on:
   push:
+    branches:
+      - "**"
     tags:
       - "v*"
   release:
